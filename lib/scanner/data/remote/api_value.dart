@@ -38,6 +38,8 @@ class APIvalue {
 
   //-------------------------------eventspro_scanner api urls -----------------------------------//
   String organizerLoginURL = "${_baseUrl}OrganizerLogin.php";
+  // Permanently deletes the logged-in scanner account (App Store 5.1.1(v)).
+  String deleteOrganizerAccountURL = "${_baseUrl}DeleteOrganizerAccount.php";
   String getOrganizerExhibitionListURL =
       "${_baseUrl}GetOrganizerExhibitionList.php";
   String getExhibitionAttendanceListURL =
@@ -100,6 +102,33 @@ class APIvalue {
 
   /// Decodes a Dio response body that may arrive either already-decoded (when
   /// the content type is JSON) or as a raw String (when it is not).
+  //------------------------------------ DELETE ACCOUNT ----------------------//
+
+  /// Permanently deletes the logged-in scanner account on the server.
+  /// Always returns a map with `status` and `message`.
+  Future<Map<String, dynamic>> deleteOrganizerAccount() async {
+    try {
+      final payload = {'userLoginToken': constant.userToken};
+      final Response response = await dio.post(
+        deleteOrganizerAccountURL,
+        data: jsonEncode(payload),
+      );
+      debugPrint(
+          "response.statusCode : ${response.statusCode}\nURL : $deleteOrganizerAccountURL\nresponse ${response.data}");
+      final body = _asJsonMap(response.data);
+      if (body.isNotEmpty) return body;
+    } on DioException catch (e) {
+      debugPrint("deleteOrganizerAccount DioException: ${e.type} ${e.message}");
+      return {'status': 'false', 'message': _networkMessage(e)};
+    } catch (e) {
+      debugPrint("deleteOrganizerAccount error: $e");
+    }
+    return {
+      'status': 'false',
+      'message': 'Could not delete your account. Please try again.',
+    };
+  }
+
   Map<String, dynamic> _asJsonMap(dynamic data) {
     try {
       if (data is Map) return Map<String, dynamic>.from(data);

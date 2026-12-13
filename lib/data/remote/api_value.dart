@@ -36,6 +36,8 @@ class APIvalue {
   String sendOTPURL = "${url[isbeta]}SendOTP.php";
   String loginURL = "${url[isbeta]}Login.php";
   String getUserDetailsURL = "${url[isbeta]}GetUserDetails.php";
+  // Permanently deletes the logged-in user's account (App Store 5.1.1(v)).
+  String deleteAccountURL = "${url[isbeta]}DeleteAccount.php";
 
   // organization
   String getOrganizersListURL = "${url[isbeta]}GetOrganizersList.php";
@@ -224,6 +226,30 @@ class APIvalue {
       debugPrint(e.toString());
       return null;
     }
+  }
+
+  //------------------------------------ delete account --------------------------------------//
+
+  /// Permanently deletes the logged-in user's account and data on the server.
+  /// Returns the decoded response body (expects `status` and `message`), or
+  /// a map with `status: 'false'` and a readable message on any failure.
+  Future<Map<String, dynamic>> deleteAccount() async {
+    try {
+      final payload = {'userLoginToken': constant.userToken};
+      final Response response =
+          await dio.post(deleteAccountURL, data: jsonEncode(payload));
+      debugPrint(
+          "response.statusCode : ${response.statusCode}\nURL : $deleteAccountURL\nresponse ${response.data}");
+      final data = response.data;
+      final decoded = data is String ? jsonDecode(data) : data;
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } catch (e) {
+      debugPrint("deleteAccount error: $e");
+    }
+    return {
+      'status': 'false',
+      'message': 'Could not delete your account. Please try again.',
+    };
   }
 
   //------------------------------------ Organizers List --------------------------------------//

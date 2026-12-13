@@ -85,6 +85,16 @@ class DBHelper {
     });
   }
 
+  /// Permanently removes the locally stored account for [email], if any.
+  Future<int> deleteUser(String email) async {
+    final db = await database;
+    return db.delete(
+      usersTable,
+      where: 'email = ?',
+      whereArgs: [email.trim().toLowerCase()],
+    );
+  }
+
   /// Validates credentials. Returns the user row on success, or `null`.
   Future<Map<String, dynamic>?> login({
     required String email,

@@ -1,4 +1,5 @@
 import 'package:event_pro/data/local/contants.dart';
+import 'package:event_pro/data/remote/api_value.dart';
 import 'package:event_pro/data/remote/get_user_data.dart';
 import 'package:event_pro/data/local/shared_pref_helper.dart';
 import 'package:event_pro/sharedwidget/circular_image_widget.dart';
@@ -7,6 +8,7 @@ import 'package:event_pro/view/base_screen.dart';
 import 'package:event_pro/utils/basic_route.dart';
 import 'package:event_pro/utils/color.dart';
 import 'package:event_pro/view/authScreen/login_screen.dart';
+import 'package:event_pro/view/commonScreen/web_screen.dart';
 import 'package:event_pro/view/feedback/ExhibitorFlow/visitor_feedback_list.dart';
 import 'package:event_pro/view/menuScreens/exhibitor/exihibitors_mettings.dart';
 import 'package:event_pro/view/menuScreens/visitor/calendar_screen.dart';
@@ -58,8 +60,8 @@ class _MenuScreenState extends State<MenuScreen> {
               () => ExhibitorMeetingsScreen(isFromAppStart: false)),
           _MenuItem('Meeting Slots', Icons.schedule_rounded,
               () => MeetingSlotsScreen()),
-          _MenuItem('Profile', Icons.person_outline_rounded,
-              () => MyProfileScreen()),
+          _MenuItem(
+              'Profile', Icons.person_outline_rounded, () => MyProfileScreen()),
           _MenuItem('Visitor Feedback', Icons.rate_review_outlined,
               () => FeedbackListScreens()),
         ]
@@ -71,14 +73,14 @@ class _MenuScreenState extends State<MenuScreen> {
                   isAfterScan: false, isAfterScanExhibitortorId: '')),
           _MenuItem('Notification', Icons.notifications_none_rounded,
               () => NotificationScreen()),
-          _MenuItem('Meetings', Icons.handshake_outlined,
-              () => MeetingListScreen()),
+          _MenuItem(
+              'Meetings', Icons.handshake_outlined, () => MeetingListScreen()),
           _MenuItem('Calendar', Icons.calendar_month_outlined,
               () => CalendarScreen()),
           _MenuItem('Favorites', Icons.favorite_border_rounded,
               () => FavoriteScreen()),
-          _MenuItem('Profile', Icons.person_outline_rounded,
-              () => MyProfileScreen()),
+          _MenuItem(
+              'Profile', Icons.person_outline_rounded, () => MyProfileScreen()),
         ];
 
   void _open(Widget Function() builder) {
@@ -156,9 +158,50 @@ class _MenuScreenState extends State<MenuScreen> {
                 ),
                 SizedBox(height: 16),
                 _card(
-                  child: menuItemBuilder(
-                      'Logout', Icons.logout_rounded, () => _confirmLogout(width),
-                      color: Colors.red.shade600, showChevron: false),
+                  child: Column(
+                    children: [
+                      menuItemBuilder(
+                          'Privacy Policy',
+                          Icons.privacy_tip_outlined,
+                          () => _open(() => WebScreen(
+                              initialUrl:
+                                  'https://www.expogeeks.co.uk/api/content/PrivacyPolicy.php',
+                              titleText: 'Privacy Policy'))),
+                      Divider(
+                          height: 1,
+                          indent: 68,
+                          endIndent: 16,
+                          color: Colors.grey.shade200),
+                      menuItemBuilder(
+                          'Terms & Conditions',
+                          Icons.description_outlined,
+                          () => _open(() => WebScreen(
+                              initialUrl:
+                                  'https://www.expogeeks.co.uk/api/content/Terms.php',
+                              titleText: 'Terms & Conditions'))),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 16),
+                _card(
+                  child: Column(
+                    children: [
+                      menuItemBuilder('Logout', Icons.logout_rounded,
+                          () => _confirmLogout(width),
+                          color: Colors.red.shade600, showChevron: false),
+                      Divider(
+                          height: 1,
+                          indent: 68,
+                          endIndent: 16,
+                          color: Colors.grey.shade200),
+                      menuItemBuilder(
+                          'Delete Account',
+                          Icons.delete_forever_rounded,
+                          () => _confirmDeleteAccount(width),
+                          color: Colors.red.shade600,
+                          showChevron: false),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -257,28 +300,7 @@ class _MenuScreenState extends State<MenuScreen> {
       child: Text("Yes"),
       onPressed: () {
         Navigator.of(context).pop();
-        constant.userType = "";
-        constant.userId = "";
-        constant.userToken = "";
-        constant.nameValue = "";
-        constant.emailValue = "";
-        constant.phoneValue = "";
-        constant.weddingRoleValue = "";
-        constant.addressValue = "";
-        constant.budgetValue = "";
-        constant.expectedDateValue = "";
-        constant.qrCodeValue = "";
-        constant.imageLinkValue = "";
-        constant.circularImageLinkValue = "";
-        constant.destinationValue = "";
-        constant.venueValue = "";
-        SharedPreferencesHelper.clearShareCache();
-        SharedPreferencesHelper.setIsFirstTime(firstTime: false);
-        Navigator.pushAndRemoveUntil<void>(
-            context,
-            MaterialPageRoute<void>(
-                builder: (BuildContext context) => LoginPage()),
-            (route) => false);
+        _clearSessionAndGoToLogin();
       },
     );
     Widget cancel = ElevatedButton(
@@ -307,6 +329,117 @@ class _MenuScreenState extends State<MenuScreen> {
         );
       },
     );
+  }
+
+  /// Wipes the in-memory and stored session, then returns to the login screen.
+  void _clearSessionAndGoToLogin() {
+    constant.userType = "";
+    constant.userId = "";
+    constant.userToken = "";
+    constant.nameValue = "";
+    constant.emailValue = "";
+    constant.phoneValue = "";
+    constant.weddingRoleValue = "";
+    constant.addressValue = "";
+    constant.budgetValue = "";
+    constant.expectedDateValue = "";
+    constant.qrCodeValue = "";
+    constant.imageLinkValue = "";
+    constant.circularImageLinkValue = "";
+    constant.destinationValue = "";
+    constant.venueValue = "";
+    SharedPreferencesHelper.clearShareCache();
+    SharedPreferencesHelper.setIsFirstTime(firstTime: false);
+    Navigator.pushAndRemoveUntil<void>(
+        context,
+        MaterialPageRoute<void>(builder: (BuildContext context) => LoginPage()),
+        (route) => false);
+  }
+
+  /// Step 1: explain what deletion means. Step 2: ask for a final
+  /// confirmation. Only then is the account deleted on the server.
+  Future<void> _confirmDeleteAccount(double width) async {
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text("Delete Account",
+            style: TextStyle(fontSize: convertFigmaToUIWidth(18, width))),
+        content: Text(
+          "Deleting your account permanently removes your profile, "
+          "favourites, meetings, feedback and scan history. "
+          "This cannot be undone.",
+          style: TextStyle(fontSize: convertFigmaToUIWidth(14, width)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text("Cancel", style: TextStyle(color: cyangreen)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child:
+                Text("Continue", style: TextStyle(color: Colors.red.shade600)),
+          ),
+        ],
+      ),
+    );
+    if (proceed != true || !mounted) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text("Are you absolutely sure?",
+            style: TextStyle(fontSize: convertFigmaToUIWidth(18, width))),
+        content: Text(
+          "Your account ${constant.emailValue.trim()} will be permanently deleted.",
+          style: TextStyle(fontSize: convertFigmaToUIWidth(14, width)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text("Cancel", style: TextStyle(color: cyangreen)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red.shade600,
+                foregroundColor: Colors.white),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text("Delete My Account"),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: Center(child: CircularProgressIndicator(color: cyangreen)),
+      ),
+    );
+
+    // The review demo account never touches the backend, so there is no
+    // server record to remove: just clear the local session.
+    final Map<String, dynamic> result = constant.userToken == 'demo-token'
+        ? {'status': 'true', 'message': 'Your account has been deleted.'}
+        : await apiValue.deleteAccount();
+
+    if (!mounted) return;
+    Navigator.of(context).pop(); // close the progress indicator
+
+    final ok = result['status'].toString() == 'true';
+    final message = (result['message'] ?? '').toString().trim();
+    if (ok) {
+      showToast(
+          message.isNotEmpty ? message : 'Your account has been deleted.');
+      _clearSessionAndGoToLogin();
+    } else {
+      showToast(message.isNotEmpty
+          ? message
+          : 'Could not delete your account. Please try again.');
+    }
   }
 
   Widget menuItemBuilder(String text, IconData icon, VoidCallback ontap,

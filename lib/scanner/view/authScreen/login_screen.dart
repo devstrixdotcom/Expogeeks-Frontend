@@ -5,7 +5,6 @@ import 'package:event_pro/scanner/utils/helper_functions.dart';
 import 'package:event_pro/scanner/utils/images.dart';
 import 'package:event_pro/scanner/data/local/shared_pref_helper.dart';
 import 'package:event_pro/scanner/sharedwidget/elevated_button.dart';
-import 'package:event_pro/scanner/view/authScreen/signup_screen.dart';
 import 'package:event_pro/scanner/view/commonScreen/web_screen.dart';
 import 'package:event_pro/scanner/view/home/home_screen.dart';
 import 'package:flutter/gestures.dart';
@@ -419,41 +418,10 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
 
-                      SizedBox(height: convertFigmaToUIWidth(10, width)),
-
-                      Center(
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const SignUpPage(),
-                              ),
-                            );
-                          },
-                          child: RichText(
-                            text: TextSpan(
-                              children: <TextSpan>[
-                                TextSpan(
-                                  text: "Don't have an account? ",
-                                  style: TextStyle(
-                                    fontSize: convertFigmaToUIWidth(16, width),
-                                    color: textColor,
-                                  ),
-                                ),
-                                TextSpan(
-                                  text: "Sign Up",
-                                  style: TextStyle(
-                                    fontSize: convertFigmaToUIWidth(16, width),
-                                    color: cyangreen,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                      // Scanner accounts are issued by the organiser on the
+                      // backend; there is no self-service sign up. (The old
+                      // Sign Up screen only saved a local account that could
+                      // never log in, which App Review treats as broken.)
 
                       SizedBox(height: convertFigmaToUIWidth(30, width)),
                     ],
