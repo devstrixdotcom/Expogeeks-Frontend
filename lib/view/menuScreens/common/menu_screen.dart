@@ -183,25 +183,21 @@ class _MenuScreenState extends State<MenuScreen> {
                   ),
                 ),
                 SizedBox(height: 16),
-                _card(
-                  child: Column(
-                    children: [
-                      menuItemBuilder('Logout', Icons.logout_rounded,
-                          () => _confirmLogout(width),
-                          color: Colors.red.shade600, showChevron: false),
-                      Divider(
-                          height: 1,
-                          indent: 68,
-                          endIndent: 16,
-                          color: Colors.grey.shade200),
-                      menuItemBuilder(
+                Row(
+                  children: [
+                    Expanded(
+                      child: _actionTile('Logout', Icons.logout_rounded,
+                          () => _confirmLogout(width), width),
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: _actionTile(
                           'Delete Account',
                           Icons.delete_forever_rounded,
                           () => _confirmDeleteAccount(width),
-                          color: Colors.red.shade600,
-                          showChevron: false),
-                    ],
-                  ),
+                          width),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -225,6 +221,36 @@ class _MenuScreenState extends State<MenuScreen> {
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(color: Colors.transparent, child: child),
+    );
+  }
+
+  /// Compact red action used for the side-by-side Logout / Delete Account row.
+  Widget _actionTile(
+      String text, IconData icon, VoidCallback onTap, double width) {
+    final color = Colors.red.shade600;
+    return _card(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: color, size: 21),
+              SizedBox(width: 8),
+              Flexible(
+                child: Text(text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: convertFigmaToUIWidth(15, width),
+                        fontWeight: FontWeight.w600,
+                        color: color)),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
