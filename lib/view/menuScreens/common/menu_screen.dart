@@ -133,8 +133,20 @@ class _MenuScreenState extends State<MenuScreen> {
               },
             ),
           ),
+          // BaseScreen paints the bottom nav bar and the floating badge/scan
+          // pill on top of this body (Stack), so reserve room for them at the
+          // end of the list, otherwise the last items sit hidden underneath.
           body: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(16, 20, 16, 30),
+            physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics()),
+            padding: EdgeInsets.fromLTRB(
+                16,
+                20,
+                16,
+                (convertFigmaToUIWidth(86, width) ?? 86) +
+                    (convertFigmaToUIWidth(47, width) ?? 47) / 2 +
+                    MediaQuery.of(context).padding.bottom +
+                    24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
