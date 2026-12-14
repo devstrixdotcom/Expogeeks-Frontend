@@ -458,11 +458,7 @@ class _MenuScreenState extends State<MenuScreen> {
       ),
     );
 
-    // The review demo account never touches the backend, so there is no
-    // server record to remove: just clear the local session.
-    final Map<String, dynamic> result = constant.userToken == 'demo-token'
-        ? {'status': 'true', 'message': 'Your account has been deleted.'}
-        : await apiValue.deleteAccount();
+    final Map<String, dynamic> result = await apiValue.deleteAccount();
 
     if (!mounted) return;
     Navigator.of(context).pop(); // close the progress indicator

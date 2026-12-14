@@ -22,10 +22,6 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  // Demo credentials for app review / testing: bypasses the real OTP backend.
-  static const String _demoEmail = 'hello123@gmail.com';
-  static const String _demoOtp = '1234';
-
   bool _isChecked = false;
   TextEditingController _emailController = TextEditingController();
   TextEditingController _otpController = TextEditingController();
@@ -226,16 +222,6 @@ class _LoginPageState extends State<LoginPage> {
                                   showToast('Please enter a valid email');
                                   return;
                                 }
-                                // Demo account: skip the OTP backend entirely.
-                                if (_emailController.text.trim().toLowerCase() ==
-                                    _demoEmail) {
-                                  tempOTP = _demoOtp;
-                                  setState(() {
-                                    isOtpSent = true;
-                                  });
-                                  showToast('Demo OTP is $_demoOtp');
-                                  return;
-                                }
                                 setState(() {
                                   isOtpLoading = true;
                                 });
@@ -306,37 +292,6 @@ class _LoginPageState extends State<LoginPage> {
                                 showToast('Please enter OTP');
                               } else {
                                 if (_isChecked) {
-                                  // Demo account: bypass the login backend.
-                                  if (_emailController.text
-                                              .trim()
-                                              .toLowerCase() ==
-                                          _demoEmail &&
-                                      _otpController.text == _demoOtp) {
-                                    SharedPreferencesHelper.setUserId(
-                                        id: 'demo');
-                                    SharedPreferencesHelper.setUserEmail(
-                                        email: _demoEmail);
-                                    SharedPreferencesHelper.setUserType(
-                                        type: constant.visitorUser);
-                                    SharedPreferencesHelper.setUserToken(
-                                        token: 'demo-token');
-                                    SharedPreferencesHelper.setUserName(
-                                        name: 'Demo User');
-                                    SharedPreferencesHelper.setIsLoggedIn(
-                                        loggedIn: true);
-                                    constant.userType = constant.visitorUser;
-                                    constant.userId = 'demo';
-                                    constant.userToken = 'demo-token';
-                                    constant.emailValue = _demoEmail;
-                                    constant.nameValue = 'Demo User';
-                                    showToast('Logged in as demo user');
-                                    Navigator.pushAndRemoveUntil(
-                                        context,
-                                        MaterialPageRoute(
-                                            builder: (context) => HomeScreen()),
-                                        (route) => false);
-                                    return;
-                                  }
                                   if (_otpController.text == tempOTP &&
                                       !isButtonloading) {
                                     setState(() {
