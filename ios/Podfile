@@ -63,7 +63,7 @@ post_install do |installer|
         'PERMISSION_MICROPHONE=1',          # audio feedback recording
         'PERMISSION_NOTIFICATIONS=1',       # flutter_local_notifications, FCM
         'PERMISSION_PHOTOS=1',              # saving/attaching images
-        'PERMISSION_MEDIA_LIBRARY=1',       # Permission.mediaLibrary
+        'PERMISSION_MEDIA_LIBRARY=0',       # not used on iOS (no Apple Music access)
         # Not used — excluded so their APIs stay out of the binary.
         'PERMISSION_LOCATION=0',
         'PERMISSION_EVENTS=0',

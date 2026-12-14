@@ -71,7 +71,7 @@ class _ExhibitorDetailsScreenState extends State<ExhibitorDetailsScreen>
   late PermissionStatus status;
   Directory? downloadDirectory;
   var downloadFolder;
-  List<Permission> permissions = [Permission.photos, Permission.mediaLibrary];
+  List<Permission> permissions = [Permission.photos];
 
   @override
   void setState(fn) {

@@ -38,8 +38,6 @@
 		<string>whatsapp</string>
 		<string>instagram</string>
 	</array>
-	<key>NSAppleMusicUsageDescription</key>
-	<string>Expo Geeks uses your media library so you can open exhibitor catalogues and files you have downloaded, for example a PDF brochure from a show.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>Expo Geeks adds reminders for the shows and meetings you book to your calendar, for example a meeting with an exhibitor at 10:00.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
@@ -62,18 +60,16 @@
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
+	<key>UIRequiresFullScreen</key>
+	<true/>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 </dict>
 </plist>
