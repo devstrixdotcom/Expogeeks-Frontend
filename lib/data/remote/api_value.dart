@@ -169,9 +169,11 @@ class APIvalue {
 
   //------------------------------------ login email --------------------------------------//
 
-  Future<dynamic> loginOTP(String email, BuildContext context) async {
+  // The OTP is checked by the server (Login.php); it is never sent to the app.
+  Future<dynamic> loginOTP(
+      String email, String otp, BuildContext context) async {
     try {
-      dynamic payload = {'email': email};
+      dynamic payload = {'email': email, 'otp': otp};
       Response response = await dio.post(loginURL, data: jsonEncode(payload));
       debugPrint(
           "response.statusCode : ${response.statusCode}\nURL : $loginURL\nPayload : $payload\nresponse ${response.data}");

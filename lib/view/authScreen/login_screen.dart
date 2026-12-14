@@ -25,7 +25,6 @@ class _LoginPageState extends State<LoginPage> {
   bool _isChecked = false;
   TextEditingController _emailController = TextEditingController();
   TextEditingController _otpController = TextEditingController();
-  String tempOTP = '';
   bool isButtonloading = false;
   bool isOtpSent = false;
   bool _isEmailValid = false;
@@ -135,7 +134,6 @@ class _LoginPageState extends State<LoginPage> {
                           setState(() {
                             isOtpSent = false;
                             _otpController.clear();
-                            tempOTP = '';
                           });
                         }
                       },
@@ -228,10 +226,16 @@ class _LoginPageState extends State<LoginPage> {
                                 try {
                                   dynamic response = await apiValue.sendOTP(
                                       _emailController.text, context);
-                                  if (response != null) {
+                                  if (response != null &&
+                                      response['status'].toString() ==
+                                          'false') {
+                                    // Server refused (invalid email, asked
+                                    // again too soon, email could not be sent).
+                                    showToast(response['message'] ??
+                                        'Could not send OTP. Please try again.');
+                                  } else if (response != null) {
                                     showToast(
                                         'OTP sent to your email successfully');
-                                    tempOTP = response['otp'].toString();
                                     setState(() {
                                       isOtpSent = true;
                                     });
@@ -292,15 +296,25 @@ class _LoginPageState extends State<LoginPage> {
                                 showToast('Please enter OTP');
                               } else {
                                 if (_isChecked) {
-                                  if (_otpController.text == tempOTP &&
-                                      !isButtonloading) {
+                                  // The server checks the OTP (Login.php).
+                                  if (isOtpSent && !isButtonloading) {
                                     setState(() {
                                       isButtonloading = true;
                                     });
                                     dynamic response = await apiValue.loginOTP(
-                                        _emailController.text, context);
+                                        _emailController.text,
+                                        _otpController.text.trim(),
+                                        context);
 
-                                    if (response != null) {
+                                    if (response != null &&
+                                        response['status'].toString() ==
+                                            'false') {
+                                      setState(() {
+                                        isButtonloading = false;
+                                      });
+                                      showToast(response['message'] ??
+                                          'Invalid OTP');
+                                    } else if (response != null) {
                                       showToast(response['message']);
                                       SharedPreferencesHelper.setUserId(
                                           id: response['userData']['id']
@@ -390,8 +404,8 @@ class _LoginPageState extends State<LoginPage> {
                                         isButtonloading = false;
                                       });
                                     }
-                                  } else {
-                                    showToast('Invalid OTP');
+                                  } else if (!isOtpSent) {
+                                    showToast('Please request an OTP first');
                                   }
                                 } else {
                                   showToast('Accept terms & conditions');
